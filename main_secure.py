@@ -74,7 +74,7 @@ def signup():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         dob = request.form.get("dob", "")
-        if not (1 <= len(username) <= 64 and 12 <= len(password) <= 128):
+        if not (4 <= len(username) <= 64 and 8 <= len(password) <= 64):
             abort(400)
         try:
             date.fromisoformat(dob)
