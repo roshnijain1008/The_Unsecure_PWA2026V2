@@ -61,7 +61,7 @@ def signup():
         # insertUser hashes the password and uses parameterized SQL.
             dbHandler.insertUser(username, password)
         except dbHandler.DuplicateUserError:
-            return render_template("signup.html", error="Unable to create account with those details"), 409
+            return render_template("signup.html", error="Username has already been registered before."), 409
         
         return render_template("/index.html")
     else:
