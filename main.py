@@ -12,6 +12,9 @@ from datetime import date
 import user_management as dbHandler
 
 
+dbHandler.init_db()
+
+
 # Code snippet for logging a message
 # app.logger.critical("message")
 
@@ -35,7 +38,7 @@ def addFeedback():
         return render_template("/success.html", state=True, value="Back")
 
 
-@app.route("/signup.html", methods=["POST", "GET", "PUT", "PATCH", "DELETE"])
+@app.route("/signup.html", methods=["POST", "GET"])
 def signup():
     if request.method == "GET" and "url" in request.args:
         url = request.args.get("url", "")
@@ -45,18 +48,25 @@ def signup():
             return redirect(url, code=302)
         else:
             abort(400)
-    if request.method == "POST":
+    elif request.method == "POST":
         # Read fields defensively and validate size/format before database writes.
-        username = request.form["username"]
+        username = request.form["username"].strip()
         password = request.form["password"]
         #username should not be empty so it has be atleast >= 1
         # password has to be b/w more than 8 as per standard if MFA is used (from google)
         if not (1 <= len(username) <= 64 and 8 <= len(password) <= 64):
             #abort(400) means --> stops a web request right away and sends back an HTTP 400 Bad Request error informing client (like a browser or app) that the data it sent was missing, invalid, or formatted wrong
             abort(400)
+        try:
+        # insertUser hashes the password and uses parameterized SQL.
+            dbHandler.insertUser(username, password)
+        except dbHandler.DuplicateUserError:
+            return render_template("signup.html", error="Unable to create account with those details"), 409
+        
         return render_template("/index.html")
     else:
         return render_template("/signup.html")
+    
 
 
 

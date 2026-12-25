@@ -67,7 +67,7 @@ def success():
     return render_template("success.html", state=True, value=session["username"])
 
 
-@app.route("/signup.html", methods=["GET", "POST"])
+@app.route("/signup.html", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
 def signup():
     if request.method == "POST":
         # Read fields defensively and validate size/format before database writes.

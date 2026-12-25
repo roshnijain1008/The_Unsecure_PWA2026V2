@@ -25,18 +25,18 @@ def _connect():
 
 
 def _hash_password(password: str) -> str:
-    # bcrypt stores a salted, intentionally expensive hash instead of the password.
+    # bcrypt stores a salted, intentionally encrypted hash instead of the password.
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("ascii")
 
 
-def insertUser(username, password, DoB):
+def insertUser(username, password):
     # Hash before storage and bind all user-provided values as SQL parameters.
     password_hash = _hash_password(password)
     try:
         with _connect() as con:
             con.execute(
-                "INSERT INTO users (username, password, dateOfBirth) VALUES (?, ?, ?)",
-                (username, password_hash, DoB),
+                "INSERT INTO users (username, password) VALUES (?, ?)",
+                (username, password_hash),
             )
     except sqlite3.IntegrityError as exc:
         raise DuplicateUserError from exc
